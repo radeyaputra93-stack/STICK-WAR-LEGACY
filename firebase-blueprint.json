@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Stores a player's Stick War campaign progress, diamonds, skins, shop unlocks, and champion trophy.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name."
+        },
+        "diamonds": {
+          "type": "integer",
+          "description": "Total diamonds earned by the player."
+        },
+        "highestUnlockedLevel": {
+          "type": "integer",
+          "description": "Highest unlocked stage (1=Story, 2..7=Campaign, 8=Medusa Mission)."
+        },
+        "completedLevels": {
+          "type": "array",
+          "description": "List of completed stage IDs."
+        },
+        "unlockedSkins": {
+          "type": "array",
+          "description": "List of unlocked skin IDs."
+        },
+        "equippedSkin": {
+          "type": "string",
+          "description": "Currently equipped army skin ID."
+        },
+        "ownedGiatBoss": {
+          "type": "boolean",
+          "description": "Whether the player purchased Giant Boss in the shop."
+        },
+        "ownedZombieKai": {
+          "type": "boolean",
+          "description": "Whether the player purchased Zombie Kai in the shop."
+        },
+        "claimedMisi1": {
+          "type": "boolean",
+          "description": "Whether the player claimed the free Misi 1 (Medusa) in the shop."
+        },
+        "hasChampionAward": {
+          "type": "boolean",
+          "description": "Whether the player earned the Grand Champion Award from Misi 1."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "diamonds",
+        "highestUnlockedLevel",
+        "completedLevels",
+        "unlockedSkins",
+        "equippedSkin",
+        "ownedGiatBoss",
+        "ownedZombieKai",
+        "claimedMisi1",
+        "hasChampionAward",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerProfile"
+      },
+      "description": "Per-user Stick War campaign progress and shop unlocks."
+    }
+  }
+}

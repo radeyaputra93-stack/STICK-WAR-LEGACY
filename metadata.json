@@ -1,0 +1,6 @@
+{
+  "name": "Stick War",
+  "description": "Stick War strategy battle game with campaign levels, bosses, skins, and shop.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

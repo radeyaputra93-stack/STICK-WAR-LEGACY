@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Stick War</string>
+    <string name="auth_subtitle">Masuk dengan akun Google untuk menyimpan progres perang, diamond, skin, dan penghargaanmu.</string>
+    <string name="sign_in_google">Masuk dengan Google</string>
+    <string name="btn_start">MULAI</string>
+    <string name="btn_shop">SHOPPING</string>
+    <string name="btn_defend">BERTAHAN</string>
+    <string name="btn_attack">BERTARUNG</string>
+    <string name="btn_continue_level">Lanjut ke Level Berikutnya</string>
+    <string name="btn_back">Kembali</string>
+    <string name="sign_out">Keluar</string>
+</resources>

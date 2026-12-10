@@ -1,0 +1,101 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPlayerProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 60 &&
+             data.diamonds is int &&
+             data.diamonds >= 0 &&
+             data.diamonds <= 10000000 &&
+             data.highestUnlockedLevel is int &&
+             data.highestUnlockedLevel >= 1 &&
+             data.highestUnlockedLevel <= 8 &&
+             data.completedLevels is list &&
+             data.completedLevels.size() <= 10 &&
+             (data.completedLevels.size() == 0 || data.completedLevels[0] is string) &&
+             data.unlockedSkins is list &&
+             data.unlockedSkins.size() <= 10 &&
+             (data.unlockedSkins.size() == 0 || data.unlockedSkins[0] is string) &&
+             data.equippedSkin is string &&
+             data.equippedSkin.size() >= 1 &&
+             data.equippedSkin.size() <= 32 &&
+             data.ownedGiatBoss is bool &&
+             data.ownedZombieKai is bool &&
+             data.claimedMisi1 is bool &&
+             data.hasChampionAward is bool;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'diamonds', 'highestUnlockedLevel',
+                         'completedLevels', 'unlockedSkins', 'equippedSkin',
+                         'ownedGiatBoss', 'ownedZombieKai', 'claimedMisi1',
+                         'hasChampionAward', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'diamonds', 'highestUnlockedLevel',
+                         'completedLevels', 'unlockedSkins', 'equippedSkin',
+                         'ownedGiatBoss', 'ownedZombieKai', 'claimedMisi1',
+                         'hasChampionAward', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidPlayerProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidPlayerProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       (
+                         // Action: Complete level / earn rewards
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'diamonds', 'highestUnlockedLevel', 'completedLevels',
+                           'unlockedSkins', 'hasChampionAward', 'updatedAt'
+                         ]) ||
+                         // Action: Shop purchase or skin equip
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'diamonds', 'equippedSkin', 'ownedGiatBoss',
+                           'ownedZombieKai', 'claimedMisi1', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+  }
+}
